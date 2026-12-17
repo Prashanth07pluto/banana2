@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banana Trade Pro — KMS Plantain Merchant</title>
+<style>
+  :root {
+    --primary: #1b5e20;
+    --primary-light: #2e7d32;
+    --accent: #f9a825;
+    --bg: #f4f7f5;
+    --card: #ffffff;
+    --text: #1c2820;
+    --muted: #5a6b60;
+    --border: #dce5df;
+    --danger: #c62828;
+    --info: #1565c0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 84px; }
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  header h1 { font-size: 1.15rem; font-weight: 700; }
+  header p { font-size: 0.78rem; opacity: 0.92; margin-top: 2px; }
+  .trip-bar {
+    background: #fff; padding: 10px 16px; border-bottom: 1px solid var(--border);
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  }
+  .trip-bar select, .trip-bar button {
+    padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.88rem;
+  }
+  .trip-bar select { flex: 1; min-width: 180px; font-weight: 600; }
+  .btn {
+    background: var(--primary); color: #fff; border: none; padding: 9px 14px;
+    border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.85rem;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { background: var(--primary-light); }
+  .btn-accent { background: var(--accent); color: #1b281c; }
+  .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-wa { background: #25d366; color: #fff; }
+  .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
+
+  nav.tabs {
+    display: flex; overflow-x: auto; background: #fff; border-bottom: 2px solid var(--border);
+    position: sticky; top: 58px; z-index: 90;
+  }
+  nav.tabs button {
+    flex: 1; min-width: 115px; padding: 12px 8px; border: none; background: transparent;
+    font-size: 0.84rem; font-weight: 600; color: var(--muted); cursor: pointer;
+    border-bottom: 3px solid transparent; white-space: nowrap;
+  }
+  nav.tabs button.active { color: var(--primary); border-bottom-color: var(--primary); background: #f0f7f2; }
+
+  .container { max-width: 980px; margin: 0 auto; padding: 14px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .card {
+    background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 14px;
+    border: 1px solid var(--border); box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .card h2 { font-size: 1rem; color: var(--primary); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .stat-box {
+    background: #f8fbf9; border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+  }
+  .stat-box .lbl { font-size: 0.74rem; color: var(--muted); }
+  .stat-box .val { font-size: 1.08rem; font-weight: 700; margin-top: 3px; color: var(--text); }
+  .stat-box.highlight { background: #e8f5e9; border-color: #a5d6a7; }
+  .stat-box.warn { background: #fff8e1; border-color: #ffe082; }
+  .stat-box.due { background: #ffebee; border-color: #ef9a9a; }
+
+  .form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+  .form-group label { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+  .form-group input, .form-group select {
+    padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; width: 100%;
+    background: #fff; color: var(--text);
+  }
+
+  /* Two-step Variety -> Quality Grade Selector Box */
+  .variety-grade-panel {
+    background: #f6faf7; border: 1px solid #c8e6c9; border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 10px;
+  }
+  .grade-pill-group {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  }
+  .grade-pill {
+    border: 1.5px solid var(--border); background: #fff; color: var(--text);
+    padding: 8px 6px; border-radius: 8px; font-size: 0.84rem; font-weight: 700;
+    cursor: pointer; text-align: center; transition: all 0.15s ease;
+  }
+  .grade-pill:hover { border-color: var(--primary-light); background: #f1f8f3; }
+  .grade-pill.active[data-grade="First"] {
+    background: #1b5e20; color: #fff; border-color: #1b5e20;
+    box-shadow: 0 2px 5px rgba(27,94,32,0.25);
+  }
+  .grade-pill.active[data-grade="Second"] {
+    background: #ef6c00; color: #fff; border-color: #ef6c00;
+    box-shadow: 0 2px 5px rgba(239,108,0,0.25);
+  }
+  .grade-pill.active[data-grade="Third"] {
+    background: #455a64; color: #fff; border-color: #455a64;
+    box-shadow: 0 2px 5px rgba(69,90,100,0.25);
+  }
+  .grade-sub { display: block; font-size: 0.68rem; font-weight: 500; opacity: 0.85; margin-top: 1px; }
+
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .preset-chip {
+    background: #eef5f0; border: 1px solid #c8e6c9; color: var(--primary);
+    padding: 5px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 8px; }
+  th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: #f4f7f5; color: var(--muted); font-weight: 600; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .table-wrap { overflow-x: auto; }
+
+  .badge {
+    display: inline-block; padding: 2px 7px; border-radius: 12px; font-size: 0.72rem; font-weight: 600;
+  }
+  .badge-cash { background: #e8f5e9; color: #2e7d32; }
+  .badge-office { background: #fff3e0; color: #ef6c00; }
+  .badge-part { background: #e3f2fd; color: #1565c0; }
+  .badge-grade-first { background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; }
+  .badge-grade-second { background: #fff3e0; color: #e65100; border: 1px solid #ffcc80; }
+  .badge-grade-third { background: #eceff1; color: #37474f; border: 1px solid #cfd8dc; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none;
+    align-items: center; justify-content: center; z-index: 200; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px; max-width: 480px; width: 100%; padding: 18px;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal h3 { margin-bottom: 12px; color: var(--primary); }
+
+  @media print {
+    header, .trip-bar, nav.tabs, .no-print { display: none !important; }
+    body { background: #fff; padding: 0; }
+    .section { display: none !important; }
+    #tab-bill { display: block !important; }
+    .card { box-shadow: none; border: 1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍌 Banana Trade Pro — KMS Plantain Merchant</h1>
+  <p>Driver Note, Stem-Cut Weight, Quality Grades, Consolidated Vehicle Bill &amp; Shop Ledger</p>
+</header>
+
+<div class="trip-bar">
+  <select id="tripSelect" onchange="switchTrip(this.value)"></select>
+  <button class="btn btn-accent" onclick="openNewTripModal()">+ New Vehicle / Note</button>
+</div>
+
+<nav class="tabs">
+  <button class="active" onclick="showTab('driver', this)">1. Driver Note &amp; Labor</button>
+  <button onclick="showTab('bill', this)">2. Vehicle Bill</button>
+  <button onclick="showTab('shops', this)">3. Shop Ledger</button>
+  <button onclick="showTab('backup', this)">4. Backup / Data</button>
+</nav>
+
+<div class="container">
+  <!-- TAB 1: DRIVER NOTE & LABOR -->
+  <div id="tab-driver" class="section active">
+    <div class="card">
+      <h2>
+        <span>🚛 Vehicle &amp; Driver Advance Summary</span>
+        <button class="btn btn-outline btn-sm" onclick="editCurrentTrip()">Edit</button>
+      </h2>
+      <div class="grid-3" id="tripSummaryCards"></div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>🌿 Farm Procurement Entry (Driver Note)</span>
+        <button class="btn btn-outline btn-sm" onclick="openBulkFarmModal()">+ Quick Multi-Farm Sheet</button>
+      </h2>
+      <form onsubmit="addFarmPurchase(event)">
+        <div class="form-group">
+          <label>Note Serial / Farmer Name *</label>
+          <input type="text" id="fpFarmer" placeholder="e.g. #1 Murugan Farm, Pollachi" required>
+        </div>
+
+        <!-- Step 1: Banana Variety -> Step 2: Quality Grade (First, Second, Third) for ANY variety -->
+        <div class="variety-grade-panel">
+          <div class="grid-2">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>1. Banana Variety *</label>
+              <select id="fpVariety" onchange="onVarietyChange('fp')">
+                <option value="Grand Naine (G9)">Grand Naine (G9)</option>
+                <option value="Nendran (Manjeri)">Nendran (Manjeri)</option>
+                <option value="Kadali">Kadali</option>
+                <option value="Poovan">Poovan</option>
+                <option value="Rasthali">Rasthali</option>
+                <option value="Karpooravalli">Karpooravalli</option>
+                <option value="Red Banana">Red Banana</option>
+                <option value="Yelakki">Yelakki</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label id="fpGradeLabel">2. Quality Grade (Grand Naine (G9)) *</label>
+              <input type="hidden" id="fpGrade" value="First">
+              <div class="grade-pill-group" id="fpGradeButtons">
+                <button type="button" class="grade-pill active" data-grade="First" onclick="selectGrade('fp', 'First')">First<span class="grade-sub">1st Quality</span></button>
+                <button type="button" class="grade-pill" data-grade="Second" onclick="selectGrade('fp', 'Second')">Second<span class="grade-sub">2nd Quality</span></button>
+                <button type="button" class="grade-pill" data-grade="Third" onclick="selectGrade('fp', 'Third')">Third<span class="grade-sub">3rd Quality</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label>Bunches Count *</label>
+            <input type="number" id="fpBunches" min="0" value="0" oninput="calcFarmPreview()">
+          </div>
+          <div class="form-group">
+            <label>Gross Weight (kg) *</label>
+            <input type="number" id="fpGrossKg" step="0.1" min="0.1" required oninput="calcFarmPreview()">
+          </div>
+          <div class="form-group">
+            <label>Stem-Cut Deduction / Bunch</label>
+            <select id="fpStemCut" onchange="calcFarmPreview()">
+              <option value="0">0 kg / bunch</option>
+              <option value="1">1 kg / bunch</option>
+              <option value="1.5" selected>1.5 kg / bunch</option>
+              <option value="2">2 kg / bunch</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Price per kg (₹) *</label>
+            <input type="number" id="fpRate" step="0.5" min="0.5" required oninput="calcFarmPreview()">
+          </div>
+          <div class="form-group">
+            <label>Payment Status</label>
+            <select id="fpPayMode">
+              <option value="DRIVER_CASH">Driver Cash</option>
+              <option value="OFFICE_DUE">Office Credit (Due)</option>
+              <option value="PART_PAID">Part Paid by Driver</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Driver Paid Amount (₹)</label>
+            <input type="number" id="fpPaidAmt" step="1" min="0" placeholder="Auto-calculated">
+          </div>
+          <div class="form-group" style="justify-content:flex-end;">
+            <div class="stat-box highlight" style="padding:6px 10px;">
+              <div class="lbl">Net Weight &amp; Total</div>
+              <div class="val" id="fpPreview" style="font-size:0.95rem;">0 kg | ₹0</div>
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="btn" style="margin-top:6px;">+ Add Purchase</button>
+      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Farmer, Variety &amp; Grade</th>
+              <th class="num">Bunches</th>
+              <th class="num">Gross / Net kg</th>
+              <th class="num">Rate</th>
+              <th class="num">Total (₹)</th>
+              <th>Status</th>
+              <th class="no-print"></th>
+            </tr>
+          </thead>
+          <tbody id="farmTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>👷 Labor &amp; Trip Expenses</h2>
+      <div class="presets">
+        <span class="preset-chip" onclick="setExpensePreset('Cutting Labor')">+ Cutting Labor</span>
+        <span class="preset-chip" onclick="setExpensePreset('Loading Labor')">+ Loading Labor</span>
+        <span class="preset-chip" onclick="setExpensePreset('Unloading Labor')">+ Unloading Labor</span>
+        <span class="preset-chip" onclick="setExpensePreset('Vehicle Rent')">+ Vehicle Rent</span>
+        <span class="preset-chip" onclick="setExpensePreset('Diesel &amp; Toll')">+ Diesel &amp; Toll</span>
+        <span class="preset-chip" onclick="setExpensePreset('Tea / Food / Bata')">+ Tea / Food / Bata</span>
+      </div>
+      <form onsubmit="addExpense(event)">
+        <div class="grid-3">
+          <div class="form-group">
+            <label>Expense Type *</label>
+            <input type="text" id="expType" placeholder="e.g. Cutting Labor" required>
+          </div>
+          <div class="form-group">
+            <label>Workers / Note</label>
+            <input type="text" id="expNote" placeholder="e.g. 6 workers x ₹750">
+          </div>
+          <div class="form-group">
+            <label>Amount (₹) *</label>
+            <input type="number" id="expAmt" step="1" min="1" required>
+          </div>
+          <div class="form-group">
+            <label>Paid By</label>
+            <select id="expPaidBy">
+              <option value="DRIVER">Driver Cash</option>
+              <option value="OFFICE">Office Direct</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn">+ Add Expense</button>
+      </form>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Expense Type</th>
+              <th>Note</th>
+              <th>Paid By</th>
+              <th class="num">Amount (₹)</th>
+              <th class="no-print"></th>
+            </tr>
+          </thead>
+          <tbody id="expenseTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: CONSOLIDATED VEHICLE BILL -->
+  <div id="tab-bill" class="section">
+    <div class="card">
+      <h2>
+        <span>🧾 Consolidated Vehicle Bill</span>
+        <div class="no-print" style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ Print / PDF</button>
+          <button class="btn btn-wa btn-sm" onclick="shareVehicleBillWhatsApp()">📲 Share WhatsApp</button>
+        </div>
+      </h2>
+      <div id="consolidatedBillView"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: SHOP LEDGER -->
+  <div id="tab-shops" class="section">
+    <div class="card">
+      <h2>
+        <span>🏪 Shop Sales Entry</span>
+        <button class="btn btn-outline btn-sm" onclick="openAddShopModal()">+ Add New Shop</button>
+      </h2>
+      <form onsubmit="addShopSale(event)">
+        <div class="form-group">
+          <label>Select Shop *</label>
+          <select id="saleShopSelect" required></select>
+        </div>
+
+        <!-- Step 1: Banana Variety -> Step 2: Quality Grade (First, Second, Third) for ANY variety -->
+        <div class="variety-grade-panel">
+          <div class="grid-2">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>1. Banana Variety *</label>
+              <select id="saleVariety" onchange="onVarietyChange('sale')">
+                <option value="Grand Naine (G9)">Grand Naine (G9)</option>
+                <option value="Nendran (Manjeri)">Nendran (Manjeri)</option>
+                <option value="Kadali">Kadali</option>
+                <option value="Poovan">Poovan</option>
+                <option value="Rasthali">Rasthali</option>
+                <option value="Karpooravalli">Karpooravalli</option>
+                <option value="Red Banana">Red Banana</option>
+                <option value="Yelakki">Yelakki</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label id="saleGradeLabel">2. Quality Grade (Grand Naine (G9)) *</label>
+              <input type="hidden" id="saleGrade" value="First">
+              <div class="grade-pill-group" id="saleGradeButtons">
+                <button type="button" class="grade-pill active" data-grade="First" onclick="selectGrade('sale', 'First')">First<span class="grade-sub">1st Quality</span></button>
+                <button type="button" class="grade-pill" data-grade="Second" onclick="selectGrade('sale', 'Second')">Second<span class="grade-sub">2nd Quality</span></button>
+                <button type="button" class="grade-pill" data-grade="Third" onclick="selectGrade('sale', 'Third')">Third<span class="grade-sub">3rd Quality</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label>Sale Weight (kg) *</label>
+            <input type="number" id="saleKg" step="0.1" min="0.1" required>
+          </div>
+          <div class="form-group">
+            <label>Rate per kg (₹) *</label>
+            <input type="number" id="saleRate" step="0.5" min="1" required>
+          </div>
+          <div class="form-group">
+            <label>Paid Today (₹)</label>
+            <input type="number" id="salePaid" step="1" min="0" value="0">
+          </div>
+          <div class="form-group">
+            <label>Payment Method</label>
+            <select id="salePayMethod">
+              <option value="CASH">Cash</option>
+              <option value="UPI">UPI / GPay / PhonePe</option>
+              <option value="BANK">Bank Transfer</option>
+              <option value="CREDIT">Full Credit</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn">+ Record Shop Sale</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>📒 All Shops Outstanding Ledger</h2>
+      <div id="shopLedgerList"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: BACKUP / DATA -->
+  <div id="tab-backup" class="section">
+    <div class="card">
+      <h2>💾 Offline Data Backup &amp; Restore</h2>
+      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
+        All trips, driver notes, expenses, and shop ledgers are stored locally in your browser (LocalStorage). Export a JSON backup regularly to keep your data safe or move it between devices.
+      </p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn" onclick="exportBackupJSON()">⬇️ Download JSON Backup</button>
+        <label class="btn btn-outline" style="cursor:pointer;">
+          ⬆️ Restore JSON Backup
+          <input type="file" accept=".json" style="display:none;" onchange="importBackupJSON(event)">
+        </label>
+        <button class="btn btn-danger" onclick="resetDemoData()">🔄 Reset Sample Data</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: NEW / EDIT VEHICLE & DRIVER NOTE -->
+<div class="modal-backdrop" id="tripModal">
+  <div class="modal">
+    <h3 id="tripModalTitle">New Vehicle &amp; Driver Note</h3>
+    <form onsubmit="saveTrip(event)">
+      <input type="hidden" id="editTripId">
+      <div class="form-group">
+        <label>Date *</label>
+        <input type="date" id="mTripDate" required>
+      </div>
+      <div class="form-group">
+        <label>Vehicle Number *</label>
+        <input type="text" id="mVehicleNo" placeholder="e.g. TN 37 DQ 4821" required>
+      </div>
+      <div class="form-group">
+        <label>Driver Name &amp; Phone *</label>
+        <input type="text" id="mDriverName" placeholder="e.g. Karthik (9876543210)" required>
+      </div>
+      <div class="form-group">
+        <label>Driver Note / Receipt No.</label>
+        <input type="text" id="mNoteNo" placeholder="e.g. NOTE-104">
+      </div>
+      <div class="form-group">
+        <label>Driver Cash Advance (₹)</label>
+        <input type="number" id="mDriverAdvance" step="1" min="0" value="0">
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('tripModal')">Cancel</button>
+        <button type="submit" class="btn">Save Vehicle Note</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: QUICK MULTI-FARM SHEET -->
+<div class="modal-backdrop" id="bulkFarmModal">
+  <div class="modal" style="max-width:740px;">
+    <h3>📋 Quick Multi-Farm Driver Note Sheet</h3>
+    <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
+      Pick any banana variety first, then select First, Second, or Third quality grade for each row.
+    </p>
+    <div id="bulkRows"></div>
+    <button type="button" class="btn btn-outline btn-sm" onclick="addBulkRow()" style="margin-top:6px;">+ Add Another Row</button>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+      <button type="button" class="btn btn-outline" onclick="closeModal('bulkFarmModal')">Cancel</button>
+      <button type="button" class="btn" onclick="saveBulkFarms()">Save All Rows</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD NEW SHOP -->
+<div class="modal-backdrop" id="shopModal">
+  <div class="modal">
+    <h3>🏪 Add Wholesale / Retail Shop</h3>
+    <form onsubmit="saveNewShop(event)">
+      <div class="form-group">
+        <label>Shop Name *</label>
+        <input type="text" id="mShopName" placeholder="e.g. Sri Murugan Banana Mandi, Coimbatore" required>
+      </div>
+      <div class="form-group">
+        <label>WhatsApp Number (with 91)</label>
+        <input type="tel" id="mShopPhone" placeholder="e.g. 919876543210">
+      </div>
+      <div class="form-group">
+        <label>Opening Old Balance (₹)</label>
+        <input type="number" id="mShopOpening" step="1" value="0">
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('shopModal')">Cancel</button>
+        <button type="submit" class="btn">Add Shop</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: RECORD SHOP PAYMENT -->
+<div class="modal-backdrop" id="payModal">
+  <div class="modal">
+    <h3 id="payModalTitle">💰 Record Shop Payment Receipt</h3>
+    <form onsubmit="recordShopPayment(event)">
+      <input type="hidden" id="payShopId">
+      <div class="form-group">
+        <label>Amount Received (₹) *</label>
+        <input type="number" id="payAmount" step="1" min="1" required>
+      </div>
+      <div class="form-group">
+        <label>Payment Mode</label>
+        <select id="payMethod">
+          <option value="CASH">Cash</option>
+          <option value="UPI">GPay / PhonePe / UPI</option>
+          <option value="BANK">Bank NEFT / IMPS</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Reference / Note</label>
+        <input type="text" id="payNote" placeholder="e.g. Morning collection">
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+        <button type="button" class="btn btn-outline" onclick="closeModal('payModal')">Cancel</button>
+        <button type="submit" class="btn">Record Receipt</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'banana_trade_pro_graded_v2';
+
+const BANANA_VARIETIES = [
+  'Grand Naine (G9)',
+  'Nendran (Manjeri)',
+  'Kadali',
+  'Poovan',
+  'Rasthali',
+  'Karpooravalli',
+  'Red Banana',
+  'Yelakki'
+];
+
+const QUALITY_GRADES = ['First', 'Second', 'Third'];
+
+const defaultState = {
+  activeTripId: 'trip_1',
+  trips: [
+    {
+      id: 'trip_1',
+      date: new Date().toISOString().slice(0, 10),
+      vehicleNo: 'TN 37 DQ 4821',
+      driverName: 'Karthik (9876543210)',
+      noteNo: 'NOTE-101',
+      driverAdvance: 30000,
+      purchases: [
+        { id: 'p1', farmer: '#1 Senthil Farm, Pollachi', variety: 'Nendran (Manjeri)', grade: 'First', bunches: 120, grossKg: 1980, stemCutPerBunch: 1.5, rate: 38, payMode: 'DRIVER_CASH', paidAmt: 68400 },
+        { id: 'p2', farmer: '#2 Raja Garden, Mettupalayam', variety: 'Grand Naine (G9)', grade: 'Second', bunches: 90, grossKg: 1620, stemCutPerBunch: 1.5, rate: 21, payMode: 'OFFICE_DUE', paidAmt: 0 }
+      ],
+      expenses: [
+        { id: 'e1', type: 'Cutting Labor', note: '6 workers x ₹750', amount: 4500, paidBy: 'DRIVER' },
+        { id: 'e2', type: 'Vehicle Rent', note: 'Pollachi - Coimbatore', amount: 6500, paidBy: 'OFFICE' },
+        { id: 'e3', type: 'Tea / Food / Bata', note: 'Driver & crew', amount: 850, paidBy: 'DRIVER' }
+      ]
+    }
+  ],
+  shops: [
+    {
+      id: 's1',
+      name: 'Sri Murugan Plantain Mandi, Coimbatore',
+      phone: '919876543210',
+      openingDue: 15000,
+      sales: [
+        { id: 'sl1', tripId: 'trip_1', date: new Date().toISOString().slice(0, 10), variety: 'Nendran (Manjeri)', grade: 'First', kg: 1000, rate: 45, paid: 25000, method: 'UPI' }
+      ],
+      payments: [
+        { id: 'pm1', date: new Date().toISOString().slice(0, 10), amount: 5000, method: 'CASH', note: 'Old balance receipt' }
+      ]
+    },
+    {
+      id: 's2',
+      name: 'Amman Banana Traders, Tiruppur',
+      phone: '919840011223',
+      openingDue: 9500,
+      sales: [
+        { id: 'sl2', tripId: 'trip_1', date: new Date().toISOString().slice(0, 10), variety: 'Grand Naine (G9)', grade: 'Second', kg: 800, rate: 27, paid: 10000, method: 'CASH' }
+      ],
+      payments: []
+    }
+  ]
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : structuredClone(defaultState);
+  } catch {
+    return structuredClone(defaultState);
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  renderAll();
+}
+
+function getActiveTrip() {
+  return state.trips.find(t => t.id === state.activeTripId) || state.trips[0];
+}
+
+function fmt(n) {
+  return Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+}
+
+function gradeBadgeHTML(grade) {
+  const g = QUALITY_GRADES.includes(grade) ? grade : 'First';
+  const cls = g === 'First' ? 'badge-grade-first' : (g === 'Second' ? 'badge-grade-second' : 'badge-grade-third');
+  return `<span class="badge ${cls}">${g} Grade</span>`;
+}
+
+// Synchronizes Step 1 (Variety) -> Step 2 (Quality Grade: First, Second, Third) for ANY banana variety
+function onVarietyChange(prefix) {
+  const varietyEl = document.getElementById(prefix + 'Variety');
+  const labelEl = document.getElementById(prefix + 'GradeLabel');
+  const hiddenGradeEl = document.getElementById(prefix + 'Grade');
+  const btnContainer = document.getElementById(prefix + 'GradeButtons');
+  if (!varietyEl || !labelEl || !hiddenGradeEl || !btnContainer) return;
+
+  const selectedVariety = varietyEl.value;
+  labelEl.textContent = `2. Quality Grade (${selectedVariety}) *`;
+  if (!QUALITY_GRADES.includes(hiddenGradeEl.value)) {
+    hiddenGradeEl.value = 'First';
+  }
+  btnContainer.style.display = 'grid';
+  btnContainer.querySelectorAll('.grade-pill').forEach(btn => {
+    btn.disabled = false;
+    btn.classList.toggle('active', btn.dataset.grade === hiddenGradeEl.value);
+  });
+}
+
+function selectGrade(prefix, grade) {
+  const hiddenGradeEl = document.getElementById(prefix + 'Grade');
+  const btnContainer = document.getElementById(prefix + 'GradeButtons');
+  if (!hiddenGradeEl || !btnContainer) return;
+  hiddenGradeEl.value = grade;
+  btnContainer.querySelectorAll('.grade-pill').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.grade === grade);
+  });
+}
+
+function showTab(name, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+function switchTrip(id) {
+  state.activeTripId = id;
+  saveState();
+}
+
+function calcNetKg(p) {
+  const bunches = Number(p.bunches || 0);
+  const gross = Number(p.grossKg || 0);
+  if (typeof p.stemCutPerBunch === 'number') {
+    return Math.max(0, gross - bunches * p.stemCutPerBunch);
+  }
+  return gross * (1 - (Number(p.deductPct || 0)) / 100);
+}
+
+function calcTripMetrics(trip) {
+  let totalBunches = 0, totalGrossKg = 0, totalNetKg = 0, totalPurchaseCost = 0;
+  let driverPurchasePaid = 0, officeFarmerDue = 0;
+  const breakdownMap = {};
+
+  trip.purchases.forEach(p => {
+    const netKg = calcNetKg(p);
+    const total = netKg * Number(p.rate || 0);
+    const grade = QUALITY_GRADES.includes(p.grade) ? p.grade : 'First';
+    totalBunches += Number(p.bunches || 0);
+    totalGrossKg += Number(p.grossKg || 0);
+    totalNetKg += netKg;
+    totalPurchaseCost += total;
+
+    const key = `${p.variety} — ${grade} Grade`;
+    if (!breakdownMap[key]) {
+      breakdownMap[key] = { variety: p.variety, grade, bunches: 0, netKg: 0, total: 0 };
+    }
+    breakdownMap[key].bunches += Number(p.bunches || 0);
+    breakdownMap[key].netKg += netKg;
+    breakdownMap[key].total += total;
+
+    if (p.payMode === 'DRIVER_CASH') {
+      driverPurchasePaid += total;
+    } else if (p.payMode === 'PART_PAID') {
+      driverPurchasePaid += Number(p.paidAmt || 0);
+      officeFarmerDue += Math.max(0, total - Number(p.paidAmt || 0));
+    } else {
+      officeFarmerDue += total;
+    }
+  });
+
+  let totalExpense = 0, driverExpensePaid = 0, officeExpensePaid = 0;
+  trip.expenses.forEach(e => {
+    const amt = Number(e.amount || 0);
+    totalExpense += amt;
+    if (e.paidBy === 'DRIVER') driverExpensePaid += amt;
+    else officeExpensePaid += amt;
+  });
+
+  const grandLandedCost = totalPurchaseCost + totalExpense;
+  const landedCostPerKg = totalNetKg > 0 ? grandLandedCost / totalNetKg : 0;
+  const driverSpentTotal = driverPurchasePaid + driverExpensePaid;
+  const driverBalance = Number(trip.driverAdvance || 0) - driverSpentTotal;
+
+  return {
+    totalBunches, totalGrossKg, totalNetKg, totalPurchaseCost,
+    driverPurchasePaid, officeFarmerDue, totalExpense, driverExpensePaid,
+    officeExpensePaid, grandLandedCost, landedCostPerKg, driverSpentTotal, driverBalance,
+    varietyGradeBreakdown: Object.values(breakdownMap)
+  };
+}
+
+function renderAll() {
+  onVarietyChange('fp');
+  onVarietyChange('sale');
+
+  const tripSelect = document.getElementById('tripSelect');
+  tripSelect.innerHTML = state.trips.map(t =>
+    `<option value="${t.id}" ${t.id === state.activeTripId ? 'selected' : ''}>${t.date} | ${t.vehicleNo} (${t.noteNo || 'No Note'})</option>`
+  ).join('');
+
+  const trip = getActiveTrip();
+  const m = calcTripMetrics(trip);
+
+  const balClass = m.driverBalance >= 0 ? 'highlight' : 'due';
+  const balLabel = m.driverBalance >= 0 ? 'Driver Cash in Hand' : 'Payable to Driver';
+  document.getElementById('tripSummaryCards').innerHTML = `
+    <div class="stat-box">
+      <div class="lbl">Driver &amp; Note</div>
+      <div class="val" style="font-size:0.95rem;">${trip.driverName}</div>
+      <div class="lbl">${trip.noteNo || '-'} | ${trip.date}</div>
+    </div>
+    <div class="stat-box">
+      <div class="lbl">Driver Advance</div>
+      <div class="val">₹${fmt(trip.driverAdvance)}</div>
+      <div class="lbl">Spent: ₹${fmt(m.driverSpentTotal)}</div>
+    </div>
+    <div class="stat-box ${balClass}">
+      <div class="lbl">${balLabel}</div>
+      <div class="val">₹${fmt(Math.abs(m.driverBalance))}</div>
+      <div class="lbl">Office Farmer Due: ₹${fmt(m.officeFarmerDue)}</div>
+    </div>
+  `;
+
+  document.getElementById('farmTableBody').innerHTML = trip.purchases.map(p => {
+    const netKg = calcNetKg(p);
+    const total = netKg * p.rate;
+    const badge = p.payMode === 'DRIVER_CASH'
+      ? '<span class="badge badge-cash">Driver Cash</span>'
+      : p.payMode === 'PART_PAID'
+      ? `<span class="badge badge-part">Part ₹${fmt(p.paidAmt)}</span>`
+      : '<span class="badge badge-office">Office Credit</span>';
+    return `<tr>
+      <td>
+        <strong>${p.farmer}</strong><br>
+        <small style="color:var(--muted)">${p.variety}</small> ${gradeBadgeHTML(p.grade)}
+      </td>
+      <td class="num">${p.bunches}</td>
+      <td class="num">${fmt(p.grossKg)} / <strong>${fmt(netKg)} kg</strong></td>
+      <td class="num">₹${fmt(p.rate)}</td>
+      <td class="num"><strong>₹${fmt(total)}</strong></td>
+      <td>${badge}</td>
+      <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deletePurchase('${p.id}')">✕</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">No farm purchases recorded yet</td></tr>';
+
+  document.getElementById('expenseTableBody').innerHTML = trip.expenses.map(e => `
+    <tr>
+      <td><strong>${e.type}</strong></td>
+      <td>${e.note || '-'}</td>
+      <td>${e.paidBy === 'DRIVER' ? 'Driver Cash' : 'Office Direct'}</td>
+      <td class="num"><strong>₹${fmt(e.amount)}</strong></td>
+      <td class="no-print"><button class="btn btn-danger btn-sm" onclick="deleteExpense('${e.id}')">✕</button></td>
+    </tr>
+  `).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--muted);">No trip expenses recorded yet</td></tr>';
+
+  document.getElementById('consolidatedBillView').innerHTML = `
+    <div style="border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
+      <strong>Vehicle No:</strong> ${trip.vehicleNo} &nbsp;|&nbsp;
+      <strong>Date:</strong> ${trip.date} &nbsp;|&nbsp;
+      <strong>Note No:</strong> ${trip.noteNo || '-'}<br>
+      <strong>Driver:</strong> ${trip.driverName}
+    </div>
+    <div class="grid-3" style="margin-bottom:12px;">
+      <div class="stat-box">
+        <div class="lbl">Total Bunches / Net Weight</div>
+        <div class="val">${m.totalBunches} bunches | ${fmt(m.totalNetKg)} kg</div>
+      </div>
+      <div class="stat-box">
+        <div class="lbl">Procurement + Trip Expenses</div>
+        <div class="val">₹${fmt(m.totalPurchaseCost)} + ₹${fmt(m.totalExpense)}</div>
+      </div>
+      <div class="stat-box highlight">
+        <div class="lbl">Grand Landed Cost &amp; Avg / kg</div>
+        <div class="val">₹${fmt(m.grandLandedCost)} (₹${fmt(m.landedCostPerKg)}/kg)</div>
+      </div>
+    </div>
+
+    <h3 style="font-size:0.92rem; margin:10px 0 6px;">Summary by Banana Variety &amp; Quality Grade</h3>
+    <table>
+      <thead><tr><th>Variety &amp; Quality Grade</th><th class="num">Bunches</th><th class="num">Net Weight</th><th class="num">Amount (₹)</th></tr></thead>
+      <tbody>
+        ${m.varietyGradeBreakdown.map(b => `
+          <tr>
+            <td><strong>${b.variety}</strong> ${gradeBadgeHTML(b.grade)}</td>
+            <td class="num">${b.bunches}</td>
+            <td class="num">${fmt(b.netKg)} kg</td>
+            <td class="num"><strong>₹${fmt(b.total)}</strong></td>
+          </tr>
+        `).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--muted);">No items</td></tr>'}
+      </tbody>
+    </table>
+
+    <h3 style="font-size:0.92rem; margin:14px 0 6px;">Farm-wise Procurement Details</h3>
+    <table>
+      <thead><tr><th>Farmer, Variety &amp; Grade</th><th class="num">Net Weight</th><th class="num">Rate</th><th class="num">Amount (₹)</th></tr></thead>
+      <tbody>
+        ${trip.purchases.map(p => {
+          const net = calcNetKg(p);
+          return `<tr><td>${p.farmer} (${p.variety}) ${gradeBadgeHTML(p.grade)}</td><td class="num">${fmt(net)} kg</td><td class="num">₹${fmt(p.rate)}</td><td class="num">₹${fmt(net * p.rate)}</td></tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+
+    <h3 style="font-size:0.92rem; margin:14px 0 6px;">Labor &amp; Trip Expenses</h3>
+    <table>
+      <thead><tr><th>Expense Type</th><th>Note</th><th class="num">Amount (₹)</th></tr></thead>
+      <tbody>
+        ${trip.expenses.map(e => `<tr><td>${e.type}</td><td>${e.note || '-'}</td><td class="num">₹${fmt(e.amount)}</td></tr>`).join('')}
+      </tbody>
+    </table>
+    <div class="stat-box warn" style="margin-top:14px;">
+      <strong>Driver Settlement:</strong> Advance ₹${fmt(trip.driverAdvance)} − Driver Spent ₹${fmt(m.driverSpentTotal)} =
+      <strong>${m.driverBalance >= 0 ? 'Cash in Driver Hand: ₹' + fmt(m.driverBalance) : 'Balance Payable to Driver: ₹' + fmt(Math.abs(m.driverBalance))}</strong>
+    </div>
+  `;
+
+  document.getElementById('saleShopSelect').innerHTML = state.shops.map(s =>
+    `<option value="${s.id}">${s.name}</option>`
+  ).join('');
+
+  document.getElementById('shopLedgerList').innerHTML = state.shops.map(s => {
+    const todaySalesTotal = s.sales.reduce((acc, x) => acc + x.kg * x.rate, 0);
+    const todaySalePaid = s.sales.reduce((acc, x) => acc + Number(x.paid || 0), 0);
+    const extraPayments = s.payments.reduce((acc, x) => acc + Number(x.amount || 0), 0);
+    const closingDue = Number(s.openingDue || 0) + todaySalesTotal - todaySalePaid - extraPayments;
+
+    const recentSalesHtml = s.sales.slice(-4).reverse().map(sl => `
+      <div style="font-size:0.78rem; color:var(--muted); margin-top:4px;">
+        • ${sl.date}: <strong>${sl.variety}</strong> ${gradeBadgeHTML(sl.grade)} — ${fmt(sl.kg)} kg @ ₹${fmt(sl.rate)} = ₹${fmt(sl.kg * sl.rate)}
+      </div>
+    `).join('');
+
+    return `
+      <div class="card" style="background:#fbfdfc;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
+          <div>
+            <strong style="font-size:1rem;">${s.name}</strong>
+            <div style="font-size:0.78rem; color:var(--muted);">WhatsApp: ${s.phone || 'Not set'}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm" onclick="openPayModal('${s.id}')">💰 Record Receipt</button>
+            <button class="btn btn-wa btn-sm" onclick="shareShopWhatsApp('${s.id}')">📲 Send Statement</button>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-top:10px;">
+          <div class="stat-box"><div class="lbl">Opening Due</div><div class="val">₹${fmt(s.openingDue)}</div></div>
+          <div class="stat-box"><div class="lbl">Sales / Receipts</div><div class="val">₹${fmt(todaySalesTotal)} / ₹${fmt(todaySalePaid + extraPayments)}</div></div>
+          <div class="stat-box ${closingDue > 0 ? 'due' : 'highlight'}"><div class="lbl">Total Closing Due</div><div class="val">₹${fmt(closingDue)}</div></div>
+        </div>
+        ${recentSalesHtml ? `<div style="margin-top:8px; border-top:1px dashed var(--border); padding-top:6px;">${recentSalesHtml}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function calcFarmPreview() {
+  const b = parseInt(document.getElementById('fpBunches').value) || 0;
+  const g = parseFloat(document.getElementById('fpGrossKg').value) || 0;
+  const cut = parseFloat(document.getElementById('fpStemCut').value) || 0;
+  const r = parseFloat(document.getElementById('fpRate').value) || 0;
+  const net = Math.max(0, g - b * cut);
+  document.getElementById('fpPreview').textContent = `${fmt(net)} kg | ₹${fmt(net * r)}`;
+}
+
+function addFarmPurchase(e) {
+  e.preventDefault();
+  const trip = getActiveTrip();
+  const bunches = parseInt(document.getElementById('fpBunches').value) || 0;
+  const grossKg = parseFloat(document.getElementById('fpGrossKg').value);
+  const stemCutPerBunch = parseFloat(document.getElementById('fpStemCut').value) || 0;
+  const rate = parseFloat(document.getElementById('fpRate').value);
+  const payMode = document.getElementById('fpPayMode').value;
+  const netKg = Math.max(0, grossKg - bunches * stemCutPerBunch);
+  const netTotal = netKg * rate;
+  const paidInput = parseFloat(document.getElementById('fpPaidAmt').value);
+  const paidAmt = payMode === 'DRIVER_CASH' ? netTotal : (payMode === 'PART_PAID' ? (paidInput || 0) : 0);
+
+  trip.purchases.push({
+    id: 'p_' + Date.now(),
+    farmer: document.getElementById('fpFarmer').value.trim(),
+    variety: document.getElementById('fpVariety').value,
+    grade: document.getElementById('fpGrade').value || 'First',
+    bunches, grossKg, stemCutPerBunch, rate, payMode, paidAmt
+  });
+
+  const keepVariety = document.getElementById('fpVariety').value;
+  e.target.reset();
+  document.getElementById('fpVariety').value = keepVariety;
+  document.getElementById('fpStemCut').value = '1.5';
+  selectGrade('fp', 'First');
+  onVarietyChange('fp');
+  calcFarmPreview();
+  saveState();
+}
+
+function deletePurchase(id) {
+  const trip = getActiveTrip();
+  trip.purchases = trip.purchases.filter(p => p.id !== id);
+  saveState();
+}
+
+function setExpensePreset(label) {
+  document.getElementById('expType').value = label;
+  document.getElementById('expNote').focus();
+}
+
+function addExpense(e) {
+  e.preventDefault();
+  const trip = getActiveTrip();
+  trip.expenses.push({
+    id: 'e_' + Date.now(),
+    type: document.getElementById('expType').value.trim(),
+    note: document.getElementById('expNote').value.trim(),
+    amount: parseFloat(document.getElementById('expAmt').value),
+    paidBy: document.getElementById('expPaidBy').value
+  });
+  e.target.reset();
+  saveState();
+}
+
+function deleteExpense(id) {
+  const trip = getActiveTrip();
+  trip.expenses = trip.expenses.filter(x => x.id !== id);
+  saveState();
+}
+
+function openNewTripModal() {
+  document.getElementById('tripModalTitle').textContent = 'New Vehicle & Driver Note';
+  document.getElementById('editTripId').value = '';
+  document.getElementById('mTripDate').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('mVehicleNo').value = '';
+  document.getElementById('mDriverName').value = '';
+  document.getElementById('mNoteNo').value = 'NOTE-' + (state.trips.length + 101);
+  document.getElementById('mDriverAdvance').value = 0;
+  document.getElementById('tripModal').classList.add('open');
+}
+
+function editCurrentTrip() {
+  const t = getActiveTrip();
+  document.getElementById('tripModalTitle').textContent = 'Edit Vehicle & Driver Advance';
+  document.getElementById('editTripId').value = t.id;
+  document.getElementById('mTripDate').value = t.date;
+  document.getElementById('mVehicleNo').value = t.vehicleNo;
+  document.getElementById('mDriverName').value = t.driverName;
+  document.getElementById('mNoteNo').value = t.noteNo || '';
+  document.getElementById('mDriverAdvance').value = t.driverAdvance || 0;
+  document.getElementById('tripModal').classList.add('open');
+}
+
+function saveTrip(e) {
+  e.preventDefault();
+  const id = document.getElementById('editTripId').value;
+  const payload = {
+    date: document.getElementById('mTripDate').value,
+    vehicleNo: document.getElementById('mVehicleNo').value.trim(),
+    driverName: document.getElementById('mDriverName').value.trim(),
+    noteNo: document.getElementById('mNoteNo').value.trim(),
+    driverAdvance: parseFloat(document.getElementById('mDriverAdvance').value) || 0
+  };
+  if (id) {
+    const t = state.trips.find(x => x.id === id);
+    Object.assign(t, payload);
+  } else {
+    const newId = 'trip_' + Date.now();
+    state.trips.unshift({ id: newId, ...payload, purchases: [], expenses: [] });
+    state.activeTripId = newId;
+  }
+  closeModal('tripModal');
+  saveState();
+}
+
+function openBulkFarmModal() {
+  document.getElementById('bulkRows').innerHTML = '';
+  addBulkRow(); addBulkRow(); addBulkRow();
+  document.getElementById('bulkFarmModal').classList.add('open');
+}
+
+function syncBulkRowGradeLabel(selectEl) {
+  const row = selectEl.closest('.bulk-row');
+  if (!row) return;
+  const gradeSelect = row.querySelector('.b-grade');
+  const gradeHint = row.querySelector('.b-grade-hint');
+  if (gradeHint) {
+    gradeHint.textContent = `2. Quality Grade (${selectEl.value})`;
+  }
+  if (gradeSelect) {
+    gradeSelect.disabled = false;
+    gradeSelect.style.display = 'block';
+  }
+}
+
+function addBulkRow() {
+  const row = document.createElement('div');
+  row.className = 'grid-3 bulk-row';
+  row.style.borderBottom = '1px solid var(--border)';
+  row.style.paddingBottom = '10px';
+  row.style.marginBottom = '10px';
+  const varietyOptions = BANANA_VARIETIES.map(v => `<option value="${v}">${v}</option>`).join('');
+  row.innerHTML = `
+    <div>
+      <label style="font-size:0.72rem;color:var(--muted);font-weight:600;">Farmer Name</label>
+      <input type="text" placeholder="Farmer Name" class="b-farmer" style="width:100%;padding:7px;border:1px solid #ccc;border-radius:6px;">
+    </div>
+    <div>
+      <label style="font-size:0.72rem;color:var(--muted);font-weight:600;">1. Banana Variety</label>
+      <select class="b-variety" onchange="syncBulkRowGradeLabel(this)" style="width:100%;padding:7px;border:1px solid #ccc;border-radius:6px;">
+        ${varietyOptions}
+      </select>
+    </div>
+    <div>
+      <label class="b-grade-hint" style="font-size:0.72rem;color:var(--primary);font-weight:700;">2. Quality Grade (Grand Naine (G9))</label>
+      <select class="b-grade" style="width:100%;padding:7px;border:1.5px solid #a5d6a7;border-radius:6px;font-weight:600;">
+        <option value="First">First (1st Quality)</option>
+        <option value="Second">Second (2nd Quality)</option>
+        <option value="Third">Third (3rd Quality)</option>
+      </select>
+    </div>
+    <div>
+      <label style="font-size:0.72rem;color:var(--muted);font-weight:600;">Bunches</label>
+      <input type="number" placeholder="Bunches" class="b-bunches" style="width:100%;padding:7px;border:1px solid #ccc;border-radius:6px;">
+    </div>
+    <div>
+      <label style="font-size:0.72rem;color:var(--muted);font-weight:600;">Gross Weight (kg)</label>
+      <input type="number" placeholder="Gross kg" step="0.1" class="b-kg" style="width:100%;padding:7px;border:1px solid #ccc;border-radius:6px;">
+    </div>
+    <div>
+      <label style="font-size:0.72rem;color:var(--muted);font-weight:600;">Rate / kg (₹)</label>
+      <input type="number" placeholder="Rate ₹" step="0.5" class="b-rate" style="width:100%;padding:7px;border:1px solid #ccc;border-radius:6px;">
+    </div>
+    <div>
+      <label style="font-size:0.72rem;color:var(--muted);font-weight:600;">Payment</label>
+      <select class="b-pay" style="width:100%;padding:7px;border:1px solid #ccc;border-radius:6px;">
+        <option value="DRIVER_CASH">Driver Cash</option>
+        <option value="OFFICE_DUE">Office Credit</option>
+      </select>
+    </div>
+  `;
+  document.getElementById('bulkRows').appendChild(row);
+}
+
+function saveBulkFarms() {
+  const trip = getActiveTrip();
+  document.querySelectorAll('.bulk-row').forEach(r => {
+    const farmer = r.querySelector('.b-farmer').value.trim();
+    const kg = parseFloat(r.querySelector('.b-kg').value);
+    const rate = parseFloat(r.querySelector('.b-rate').value);
+    const bunches = parseInt(r.querySelector('.b-bunches').value) || 0;
+    if (farmer && kg > 0 && rate > 0) {
+      const payMode = r.querySelector('.b-pay').value;
+      const netKg = Math.max(0, kg - bunches * 1.5);
+      const netTotal = netKg * rate;
+      trip.purchases.push({
+        id: 'p_' + Math.random().toString(36).slice(2, 8),
+        farmer,
+        variety: r.querySelector('.b-variety').value || 'Grand Naine (G9)',
+        grade: r.querySelector('.b-grade').value || 'First',
+        bunches,
+        grossKg: kg,
+        stemCutPerBunch: 1.5,
+        rate,
+        payMode,
+        paidAmt: payMode === 'DRIVER_CASH' ? netTotal : 0
+      });
+    }
+  });
+  closeModal('bulkFarmModal');
+  saveState();
+}
+
+function openAddShopModal() {
+  document.getElementById('shopModal').classList.add('open');
+}
+
+function saveNewShop(e) {
+  e.preventDefault();
+  state.shops.push({
+    id: 's_' + Date.now(),
+    name: document.getElementById('mShopName').value.trim(),
+    phone: document.getElementById('mShopPhone').value.trim(),
+    openingDue: parseFloat(document.getElementById('mShopOpening').value) || 0,
+    sales: [],
+    payments: []
+  });
+  e.target.reset();
+  closeModal('shopModal');
+  saveState();
+}
+
+function addShopSale(e) {
+  e.preventDefault();
+  const shop = state.shops.find(s => s.id === document.getElementById('saleShopSelect').value);
+  if (!shop) return;
+  const keepVariety = document.getElementById('saleVariety').value;
+  shop.sales.push({
+    id: 'sl_' + Date.now(),
+    tripId: state.activeTripId,
+    date: new Date().toISOString().slice(0, 10),
+    variety: keepVariety,
+    grade: document.getElementById('saleGrade').value || 'First',
+    kg: parseFloat(document.getElementById('saleKg').value),
+    rate: parseFloat(document.getElementById('saleRate').value),
+    paid: parseFloat(document.getElementById('salePaid').value) || 0,
+    method: document.getElementById('salePayMethod').value
+  });
+  e.target.reset();
+  document.getElementById('saleVariety').value = keepVariety;
+  document.getElementById('salePaid').value = 0;
+  selectGrade('sale', 'First');
+  onVarietyChange('sale');
+  saveState();
+}
+
+function openPayModal(shopId) {
+  const s = state.shops.find(x => x.id === shopId);
+  document.getElementById('payShopId').value = shopId;
+  document.getElementById('payModalTitle').textContent = '💰 Record Receipt: ' + s.name;
+  document.getElementById('payModal').classList.add('open');
+}
+
+function recordShopPayment(e) {
+  e.preventDefault();
+  const s = state.shops.find(x => x.id === document.getElementById('payShopId').value);
+  s.payments.push({
+    id: 'pm_' + Date.now(),
+    date: new Date().toISOString().slice(0, 10),
+    amount: parseFloat(document.getElementById('payAmount').value),
+    method: document.getElementById('payMethod').value,
+    note: document.getElementById('payNote').value.trim()
+  });
+  e.target.reset();
+  closeModal('payModal');
+  saveState();
+}
+
+function shareVehicleBillWhatsApp() {
+  const t = getActiveTrip();
+  const m = calcTripMetrics(t);
+  const breakdownLines = m.varietyGradeBreakdown.map(b =>
+    `• ${b.variety} (${b.grade} Grade): ${fmt(b.netKg)} kg = ₹${fmt(b.total)}`
+  );
+  const msg = [
+    `*🍌 Consolidated Vehicle Bill (${t.vehicleNo})*`,
+    `Date: ${t.date} | Note: ${t.noteNo || '-'}`,
+    `Driver: ${t.driverName}`,
+    ...breakdownLines,
+    `Total Net Weight: ${fmt(m.totalNetKg)} kg (${m.totalBunches} bunches)`,
+    `Farm Procurement: ₹${fmt(m.totalPurchaseCost)}`,
+    `Labor & Trip Expenses: ₹${fmt(m.totalExpense)}`,
+    `*Grand Landed Cost: ₹${fmt(m.grandLandedCost)} (₹${fmt(m.landedCostPerKg)}/kg)*`,
+    `Driver Advance: ₹${fmt(t.driverAdvance)} | Spent: ₹${fmt(m.driverSpentTotal)}`,
+    `*${m.driverBalance >= 0 ? 'Cash in Driver Hand: ₹' + fmt(m.driverBalance) : 'Payable to Driver: ₹' + fmt(Math.abs(m.driverBalance))}*`
+  ].join('\n');
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+}
+
+function shareShopWhatsApp(shopId) {
+  const s = state.shops.find(x => x.id === shopId);
+  const salesTotal = s.sales.reduce((a, x) => a + x.kg * x.rate, 0);
+  const paidTotal = s.sales.reduce((a, x) => a + Number(x.paid || 0), 0) + s.payments.reduce((a, x) => a + Number(x.amount || 0), 0);
+  const due = Number(s.openingDue || 0) + salesTotal - paidTotal;
+  const recentLines = s.sales.slice(-5).map(sl =>
+    `• ${sl.variety} (${sl.grade || 'First'} Grade): ${fmt(sl.kg)} kg @ ₹${fmt(sl.rate)} = ₹${fmt(sl.kg * sl.rate)}`
+  );
+  const msg = [
+    `*🍌 Banana Trade Pro — Shop Ledger Statement*`,
+    `Shop: ${s.name}`,
+    `Opening Balance: ₹${fmt(s.openingDue)}`,
+    ...recentLines,
+    `Total Sales: ₹${fmt(salesTotal)}`,
+    `Total Paid: ₹${fmt(paidTotal)}`,
+    `*Closing Balance Due: ₹${fmt(due)}*`
+  ].join('\n');
+  const num = (s.phone || '').replace(/\D/g, '');
+  window.open(`https://wa.me/${num}?text=` + encodeURIComponent(msg), '_blank');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function exportBackupJSON() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'banana-trade-pro-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+}
+
+function importBackupJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      state = JSON.parse(ev.target.result);
+      saveState();
+      alert('Backup restored successfully!');
+    } catch {
+      alert('Invalid JSON backup file!');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function resetDemoData() {
+  if (confirm('Reset all data back to sample records?')) {
+    state = structuredClone(defaultState);
+    saveState();
+  }
+}
+
+renderAll();
+</script>
+</body>
+</html>
